@@ -14,6 +14,7 @@ const { recordMessage, analyzeSpam } = require('./spamAnalyzer');
 const { analyzePhishing } = require('./phishingAnalyzer');
 const { analyzeSocialEngineering } = require('./socialEngineeringAnalyzer');
 const { normalizeText, unique, clamp01 } = require('./securityText');
+const { analyzeConversationFlow, recordContext } = require('./conversationContext');
 
 const MODE = SECURITY_MODE;
 const USE_ML = MODE === 'ml' || MODE === 'hybrid';
@@ -24,6 +25,7 @@ const RULE_STRONG = clamp01(config.RULE_STRONG, 0.8);
 const ML_CONFIDENCE = clamp01(config.ML_CONFIDENCE, 0.65);
 const ML_SAFE_CONFIDENCE = clamp01(config.ML_SAFE_CONFIDENCE, 0.85);
 const LLM_CONFIDENCE = clamp01(config.GROK_CONFIDENCE, 0.75);
+const CONVERSATION_FLOW_BOOST = clamp01(config.CONVERSATION_FLOW_BOOST, 0.2);
 
 // Konteks aman: mengurangi false positive pada obrolan kampus/grup.
 const SAFE_CONTEXT_RE = /\b(kuliah|tugas|kelas|krs|ukt|dosen|mahasiswa|praktikum|ujian|rapat|organisasi|himpunan|beasiswa|kampus|grup|admin|shalat|ibadah)\b/i;
@@ -83,7 +85,7 @@ function safeResult(reason, source = 'rules', ml = null, details = {}) {
   };
 }
 
-function finalize({ category, confidence, source, indicators, details, severity }) {
+function finalize({ category, confidence, source, indicators, details, severity, flow = null }) {
   const finalSeverity = severity || severityFor(category, confidence);
   stats[category] = (stats[category] || 0) + 1;
   stats[finalSeverity] = (stats[finalSeverity] || 0) + 1;
@@ -106,6 +108,9 @@ function finalize({ category, confidence, source, indicators, details, severity 
     source,
     action: recommendedAction(finalSeverity),
     details,
+    flow: flow
+      ? { isSpamFlow: flow.isSpamFlow, spamFlowScore: flow.spamFlowScore, indicators: flow.indicators || [] }
+      : null,
   };
 }
 
@@ -153,28 +158,53 @@ async function analyzeMessage(text, context = {}) {
   const top = candidates[0];
   const details = ruleDetails(spam, phishing, socialEngineering);
 
+  // ── Analisis alur percakapan ───────────────────────────────
+  // Sebelum memutuskan ancaman, periksa apakah indikasi pada pesan ini
+  // merupakan bagian dari alur percakapan spam/phishing bertahap
+  // (mis. phishing → instruksi verifikasi → spread link) atau hanya
+  // indikasi sepihak dari obrolan normal / false positive.
+  recordContext(context, text);
+  const conversationFlow = analyzeConversationFlow(text, context);
+
+  let threatScore = top.score;
+  let threatCategory = top.category;
+  let threatConfidence = top.score;
+  let threatIndicators = [...(top.indicators || [])];
+  let threatDetails = details;
+
+  if (conversationFlow.isSpamFlow) {
+    // Pesan adalah lanjutan serangan yang sudah terindikasi →
+    // pertahankan sebagai ancaman dengan kepastian lebih tinggi.
+    const flowBase = Math.max(top.score, conversationFlow.confidence);
+    threatScore = Math.min(1, flowBase + CONVERSATION_FLOW_BOOST);
+    threatConfidence = Math.min(0.95, flowBase + CONVERSATION_FLOW_BOOST);
+    threatIndicators = unique([...(top.indicators || []), ...conversationFlow.indicators]);
+    threatDetails = { ...details, conversation_flow: { ...conversationFlow } };
+  }
+
   // Shortcut konteks aman: hanya jika tidak ada sinyal ancaman kuat.
   if (
     SAFE_CONTEXT_RE.test(normalized) &&
     !SAFE_CONTEXT_BLOCK_RE.test(normalized) &&
-    top.score < 0.3
+    threatScore < 0.3
   ) {
     stats.safe++;
-    return safeResult('Konteks aman terdeteksi', 'rules', null, details);
+    return safeResult('Konteks aman terdeteksi', 'rules', null, threatDetails);
   }
 
   if (MODE === 'rules') {
-    if (top.score >= RULE_THRESHOLD) {
+    if (threatScore >= RULE_THRESHOLD) {
       return finalize({
-        category: top.category,
-        confidence: top.score,
+        category: threatCategory,
+        confidence: threatConfidence,
         source: 'rules',
-        indicators: top.indicators,
-        details,
+        indicators: threatIndicators,
+        details: threatDetails,
+        flow: conversationFlow,
       });
     }
     stats.safe++;
-    return safeResult('Tidak ada indikasi ancaman kuat', 'rules', null, details);
+    return safeResult('Tidak ada indikasi ancaman kuat', 'rules', null, threatDetails);
   }
 
   let ml = null;
@@ -189,13 +219,13 @@ async function analyzeMessage(text, context = {}) {
   const mlThreat = ml && ml.is_threat && ml.confidence >= ML_CONFIDENCE;
   const mlSafe = ml && !ml.is_threat && ml.confidence >= ML_SAFE_CONFIDENCE;
 
-  if (top.score >= RULE_STRONG) {
+  if (threatScore >= RULE_STRONG) {
     return finalize({
-      category: top.category,
-      confidence: Math.max(top.score, ml && ml.category === top.category ? ml.confidence : 0),
+      category: threatCategory,
+      confidence: Math.max(threatScore, ml && ml.category === threatCategory ? ml.confidence : 0),
       source: 'rules',
-      indicators: unique([...(top.indicators || []), ...(ml?.category === top.category ? ml.indicators || [] : [])]),
-      details: { ...details, ml: ml ? { category: ml.category, confidence: ml.confidence } : null },
+      indicators: unique([...(threatIndicators || []), ...(ml?.category === threatCategory ? ml.indicators || [] : [])]),
+      details: { ...details, ml: ml ? { category: ml.category, confidence: ml.confidence } : null, conversation_flow: conversationFlow },
     });
   }
 
@@ -212,19 +242,19 @@ async function analyzeMessage(text, context = {}) {
     });
   }
 
-  if (mlSafe && top.score < RULE_THRESHOLD) {
+  if (mlSafe && threatScore < RULE_THRESHOLD) {
     stats.safe++;
-    return safeResult('ML menilai pesan aman', 'ml', ml, details);
+    return safeResult('ML menilai pesan aman', 'ml', ml, threatDetails);
   }
 
   // Aturan lokal cukup kuat tetapi ML tidak yakin/menilai aman.
-  if (top.score >= RULE_THRESHOLD) {
-    if (!ml || top.score >= 0.7 || ml.category === top.category) {
+  if (threatScore >= RULE_THRESHOLD) {
+    if (!ml || threatScore >= 0.7 || ml.category === threatCategory) {
       return finalize({
-        category: top.category,
-        confidence: top.score,
+        category: threatCategory,
+        confidence: threatScore,
         source: 'rules',
-        indicators: top.indicators,
+        indicators: threatIndicators,
         details: { ...details, ml: ml ? { category: ml.category, confidence: ml.confidence } : null },
       });
     }
@@ -243,7 +273,7 @@ async function analyzeMessage(text, context = {}) {
         category: llm.category,
         confidence: llm.confidence,
         source: 'llm',
-        indicators: unique([...(llm.indicators || []), ...(top.indicators || [])]),
+        indicators: unique([...(llm.indicators || []), ...(threatIndicators || [])]),
         details: {
           ...details,
           ml: ml ? { category: ml.category, confidence: ml.confidence } : null,
@@ -267,7 +297,7 @@ async function analyzeMessage(text, context = {}) {
   }
 
   stats.safe++;
-  return safeResult('Tidak ada indikasi ancaman kuat', ml ? 'ml' : 'rules', ml, details);
+  return safeResult('Tidak ada indikasi ancaman kuat', ml ? 'ml' : 'rules', ml, threatDetails);
 }
 
 function getThreatStats() {
