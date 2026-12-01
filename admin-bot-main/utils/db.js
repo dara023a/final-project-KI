@@ -7,6 +7,7 @@
 
 const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
+const { normalizeText } = require('./securityText');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const DB_PATH = process.env.DB_PATH || path.join(DATA_DIR, 'security_bot.db');
@@ -59,7 +60,7 @@ function insertConversation(context, text) {
     context.groupId || 'unknown',
     context.senderId || 'unknown',
     context.senderName || context.senderId || 'unknown',
-    String(text || '').slice(0, 300),
+    normalizeText(text).slice(0, 300),
     context.message && (context.message.isForwarded || context.message.forwardingScore >= 3) ? 1 : 0,
     Date.now()
   );
