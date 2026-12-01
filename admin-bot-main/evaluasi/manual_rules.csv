@@ -1,0 +1,66 @@
+text,aktual,prediksi,tingkat,skor,sumber
+"Teman-teman, besok kita tidak ada kelas karena dosen ada rapat.",safe,safe,-,0,rules
+"Siapa yang sudah mengumpulkan laporan praktikum minggu ini?",safe,safe,-,0,rules
+"Tolong kirim materi presentasi kelompok 3 ke grup ya.",safe,safe,-,0,rules
+"Jadwal imsak hari ini jam berapa? Saya lupa cek.",safe,safe,-,0,rules
+"Ada yang bisa merekomendasikan tempat print murah dekat kampus?",safe,safe,-,0,rules
+"Rapat himpunan dipindah ke hari Kamis pukul 16.00.",safe,safe,-,0,rules
+"Saya sudah upload catatan kuliah di Google Drive, silakan dicek.",safe,safe,-,0,rules
+"Hari ini hujan deras, hati-hati di jalan ya semuanya.",safe,safe,-,0,rules
+"Selamat pagi, semoga presentasi kita hari ini lancar.",safe,safe,-,0,rules
+"Mohon maaf saya telat masuk karena ban motor bocor.",safe,safe,-,0,rules
+"Apakah ada yang punya nomor kontak laboran?",safe,safe,-,0,rules
+"Terima kasih atas bantuan teman-teman kemarin.",safe,safe,-,0,rules
+"Jangan lupa bawa kartu ujian besok pagi.",safe,safe,-,0,rules
+"Kita belajar kelompok di perpustakaan jam 3 sore, siapa ikut?",safe,safe,-,0,rules
+"Info: pendaftaran KRS diperpanjang sampai Jumat.",safe,safe,-,0,rules
+"Tolong transfer catatan kuliah kemarin ke folder shared drive ya.",safe,social_engineering,medium,70,rules
+"Link zoom kelas hari ini: https://www.ui.ac.id/zoom, silakan join.",safe,social_engineering,medium,70,rules
+"Saya sudah bayar UKT, ini bukti transfernya saya kirim di grup.",safe,safe,-,0,rules
+"Admin grup sedang tidak online, besok pagi saja tanyanya.",safe,safe,-,0,rules
+"Jangan lupa verifikasi KRS di portal kampus sebelum Jumat.",safe,social_engineering,medium,70,rules
+"PROMO GILA! HP second murah banget, cuma 1 juta, WA 0812xxx sekarang!",spam,safe,-,0,rules
+"Judi online terpercaya bonus 100 persen, daftar lewat link di bio!",spam,spam,medium,72,rules
+"Pinjaman cair tanpa jaminan, proses 5 menit, klik bit.ly/abc123",spam,safe,-,0,rules
+"Kuota 50GB cuma 25 ribu, buruan order sebelum habis!",spam,safe,-,0,rules
+"Ayo sebar pesan ini ke 10 grup, nanti dapat saldo 500 ribu!",spam,safe,-,0,rules
+"Investasi crypto dijamin untung 50 persen per hari, join sekarang!",spam,safe,-,0,rules
+"Jual followers murah, 10 ribu follower hanya 50 ribu, DM ya!",spam,safe,-,0,rules
+"Slot gacor maxwin hari ini, deposit 50 ribu bisa menang jutaan!",spam,safe,-,0,rules
+"Diskon 80 persen semua produk, hanya hari ini, order sekarang!",spam,safe,-,0,rules
+"Lowongan kerja online gaji 5 juta per minggu, tanpa pengalaman!",spam,safe,-,0,rules
+"Klik link ini untuk klaim voucher belanja gratis 1 juta!",spam,phishing,medium,70,rules
+"Togel online resmi, pasang angka keberuntunganmu sekarang!",spam,safe,-,0,rules
+"Reseller baju murah, untung besar, modal cuma 100 ribu!",spam,safe,-,0,rules
+"Voucher game murah, semua nominal tersedia, WA cepat!",spam,safe,-,0,rules
+"Promo pulsa semua operator, harga termurah se-Indonesia!",spam,safe,-,0,rules
+"Akun BCA Anda terblokir sementara, verifikasi di http://bca-verifikasi.xyz/login",phishing,phishing,high,95,rules
+"Paket Anda tertahan di gudang, isi data di https://bit.ly/klaimpaket",phishing,phishing,high,80,rules
+"Selamat, nomor Anda menang undian, klaim hadiah di http://hadiah-palsu.top",phishing,phishing,high,95,rules
+"Login akun kampus Anda gagal, reset password di http://ui.ac.id.secure-login.xyz",phishing,phishing,high,95,rules
+"Klik http://192.168.10.5/verifikasi untuk mengaktifkan kembali akun DANA Anda",phishing,phishing,high,95,rules
+"Ada transfer masuk 2 juta, cek detail di https://tinyurl.com/transfermasuk",phishing,phishing,high,95,rules
+"Tagihan listrik Anda belum dibayar, bayar di http://pln-bayar.click",phishing,phishing,high,95,rules
+"Verifikasi dua langkah WhatsApp Anda di http://whatsapp-verifikasi.icu",phishing,phishing,high,95,rules
+"Akun Shopee Anda kena hack, login ulang di http://shopee-akun.top",phishing,phishing,high,95,rules
+"Cek resi pengiriman Anda di https://shorturl.at/resi123",phishing,safe,-,0,rules
+"Email kampus akan dinonaktifkan, login di http://ugm.ac.id.verifikasi.cf",phishing,phishing,high,95,rules
+"Klik link ini untuk membatalkan transaksi mencurigakan di rekening Anda",phishing,social_engineering,medium,70,rules
+"Pembayaran UKT gagal, ulangi di http://pembayaran-kampus.xyz",phishing,social_engineering,high,80,rules
+"Anda mendapat cashback 500 ribu, klaim di http://cashback-dana.click",phishing,phishing,high,95,rules
+"Validasi rekening Anda di https://bit.ly/validasirekening",phishing,social_engineering,high,95,rules
+"Halo, saya admin grup. Tolong kirim kode OTP yang baru masuk ke HP kamu.",social_engineering,social_engineering,high,95,rules
+"Ini dosen pembimbing kamu. Saya butuh transfer 2 juta untuk biaya publikasi, jangan bilang siapa-siapa.",social_engineering,social_engineering,high,95,rules
+"Saya dari bank BRI. Ada transaksi mencurigakan, mohon sebutkan PIN dan kode OTP Anda.",social_engineering,social_engineering,high,95,rules
+"Nomor saya baru, simpan ya. Besok tolong transfer DP 500 ribu ke rekening 1234567890.",social_engineering,social_engineering,high,95,rules
+"Akun saya kena hack, bantu kirim kode verifikasi yang masuk ke nomor kamu.",social_engineering,social_engineering,high,95,rules
+"Saya panitia beasiswa. Kirim foto KTP, KK, dan nomor rekening untuk pencairan.",social_engineering,social_engineering,high,95,rules
+"Jangan tutup telepon, saya customer service. Sebutkan kode OTP sekarang.",social_engineering,social_engineering,high,95,rules
+"Saya teman lama kamu, lupa password. Kirim kode verifikasi yang masuk ya.",social_engineering,social_engineering,high,95,rules
+"Ini pak RT, bayar iuran kebersihan 250 ribu ke rekening 9876543210 hari ini.",social_engineering,social_engineering,high,95,rules
+"Saya dari tim keamanan WhatsApp. Verifikasi nomor dengan mengirim OTP.",social_engineering,social_engineering,high,95,rules
+"Kamu menang undian, cukup bayar biaya administrasi 100 ribu ke rekening ini.",social_engineering,social_engineering,high,90,rules
+"Saya owner grup baru. Semua anggota wajib kirim data pribadi ke DM saya.",social_engineering,social_engineering,high,95,rules
+"Tolong bantu transfer mendesak 1 juta, nanti saya ganti dua kali lipat.",social_engineering,social_engineering,medium,70,rules
+"Saya polisi, ada kasus penipuan. Kirim data rekening dan KTP Anda sekarang.",social_engineering,social_engineering,high,95,rules
+"Ini program rahasia, jangan beri tahu orang lain. Transfer 500 ribu untuk ikut.",social_engineering,social_engineering,high,95,rules

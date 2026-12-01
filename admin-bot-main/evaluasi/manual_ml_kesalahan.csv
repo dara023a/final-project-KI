@@ -1,0 +1,3 @@
+jenis,text,aktual,prediksi,tingkat,skor,sumber,penyebab
+FP,"Saya sudah bayar UKT, ini bukti transfernya saya kirim di grup.",safe,social_engineering,high,83,ml,
+salah_kategori,Klik link ini untuk membatalkan transaksi mencurigakan di rekening Anda,phishing,social_engineering,medium,71,ml,
