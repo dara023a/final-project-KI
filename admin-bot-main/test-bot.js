@@ -10,6 +10,7 @@ const { checkHealth, classifyWithML } = require('./utils/mlClient');
 const { analyzeSpam, recordMessage } = require('./utils/spamAnalyzer');
 const { analyzePhishing } = require('./utils/phishingAnalyzer');
 const { analyzeSocialEngineering } = require('./utils/socialEngineeringAnalyzer');
+const { analyzeConversationFlow, recordContext } = require('./utils/conversationContext');
 const { analyzeMessage, getThreatStats, MODE } = require('./utils/threatAnalyzer');
 const { getIncidentStats } = require('./utils/incidents');
 
@@ -101,6 +102,20 @@ async function runTests() {
     const result = analyzeSocialEngineering(text);
     console.log(`   ${text.slice(0, 58).padEnd(60)} -> score ${result.score.toFixed(2)} | ${result.indicators.slice(0, 2).join('; ')}`);
   }
+  console.log('');
+
+  console.log('🧩 Testing Conversation Flow...');
+  const flowCtx = { groupId: 'flow@g.us', senderId: 'flow-sender@c.us', senderName: 'FlowSender' };
+  recordContext(flowCtx, 'Akun BCA diblokir, verifikasi di http://bit.ly/abc');
+  recordContext(flowCtx, 'Kirim kode OTP ke https://bit.ly/def');
+  const flowThreat = analyzeConversationFlow('Sudah transfer dana, boleh cek rekening?', flowCtx);
+  console.log('   alur phishing -> aksi :', `isSpamFlow=${flowThreat.isSpamFlow} | score=${flowThreat.spamFlowScore} | ${flowThreat.indicators.join('; ')}`);
+  console.log('');
+
+  const flowCtx2 = { groupId: 'flow2@g.us', senderId: 'flow-sender2@c.us', senderName: 'WargaBiasa' };
+  recordContext(flowCtx2, 'Besok kuliah jam 8 di ruang A101, jangan lupa bawa laptop');
+  const flowSafe = analyzeConversationFlow('Penting: jangan lupa bawa laptop', flowCtx2);
+  console.log('   obrolan normal        :', `isSpamFlow=${flowSafe.isSpamFlow} | score=${flowSafe.spamFlowScore} | ${flowSafe.indicators.join('; ')}`);
   console.log('');
 
   console.log(`🤖 Testing Threat Pipeline (MODE=${MODE})...`);

@@ -136,6 +136,7 @@ Catatan: model saat ini dilatih dari dataset sintetis plus spam tambahan dari Ka
     ├── handlers/securityHandler.js
     ├── utils/
     │   ├── threatAnalyzer.js
+    │   ├── db.js
     │   ├── spamAnalyzer.js
     │   ├── phishingAnalyzer.js
     │   ├── socialEngineeringAnalyzer.js
@@ -163,6 +164,9 @@ Catatan: model saat ini dilatih dari dataset sintetis plus spam tambahan dari Ka
 - ✅ Pipeline real-time untuk 3 ancaman.
 - ✅ Model ML 4 kelas.
 - ✅ Heuristik URL phishing.
+- ✅ **Deteksi alur percakapan** (riwayat spam/phishing bertahap → escalate).
+- ✅ **SQLite** (node:sqlite) penyimpanan riwayat percakapan & insiden.
+- ✅ Cleanup data lama (retention conversation / insiden).
 - ✅ Peringatan, kick, notifikasi owner.
 - ✅ Dashboard incident.
 - ✅ Test bot.

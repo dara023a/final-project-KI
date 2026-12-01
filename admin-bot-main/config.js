@@ -53,6 +53,10 @@ module.exports = {
   RULE_STRONG: process.env.RULE_STRONG !== undefined
     ? Number(process.env.RULE_STRONG) : 0.80,
 
+  // Peningkatan kepercayaan saat pola percakapan spam/phishing terdeteksi.
+  CONVERSATION_FLOW_BOOST: process.env.CONVERSATION_FLOW_BOOST !== undefined
+    ? Number(process.env.CONVERSATION_FLOW_BOOST) : 0.20,
+
   // Analisis URL phishing.
   PHISHING_EXPAND_SHORTENERS: process.env.PHISHING_EXPAND_SHORTENERS === 'true',
   PHISHING_TIMEOUT_MS: Number(process.env.PHISHING_TIMEOUT_MS || 2500),
